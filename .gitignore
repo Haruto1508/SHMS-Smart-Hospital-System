@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java / Maven
+backend/**/target/
+*.class
+*.log
+
+# Node / Frontend
+node_modules/
+frontend/**/dist/
+frontend/**/.vite/
+npm-debug.log*
+pnpm-debug.log*
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+infrastructure/data/

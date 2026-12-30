@@ -1,0 +1,26 @@
+/* SHMS Light-Blue Healthcare Theme (clean, calm, Vinmec-inspired) */
+:root {
+  --shms-primary: #0284c7;
+  --shms-primary-light: #0ea5e9;
+  --shms-primary-soft: #e0f2fe;
+  --shms-bg: #f4f9fd;
+  --shms-surface: #ffffff;
+  --shms-border: #dbeafe;
+  --shms-text: #0f172a;
+  --shms-text-muted: #475569;
+  --shms-success: #059669;
+  --shms-danger: #dc2626;
+  --shms-header-height: 64px;
+}
+
+body {
+  background-color: var(--shms-bg);
+  color: var(--shms-text);
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Offset page content so it sits cleanly below the fixed header */
+.shms-page-offset {
+  padding-top: var(--shms-header-height);
+}

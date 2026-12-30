@@ -1,0 +1,63 @@
+# Activate with --spring.profiles.active=microservices to route to standalone services (8081-8094).
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: patient-service
+              uri: ${PATIENT_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/patients/**
+            - id: organization-service
+              uri: ${ORGANIZATION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/org/**,/api/v1/public/org/**
+            - id: scheduling-service
+              uri: ${SCHEDULING_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/scheduling/**
+            - id: appointment-service
+              uri: ${APPOINTMENT_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/appointments/**
+            - id: reception-service
+              uri: ${RECEPTION_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/reception/**,/api/v1/queues/**
+            - id: clinical-service
+              uri: ${CLINICAL_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/v1/clinical/**
+            - id: diagnostic-service
+              uri: ${DIAGNOSTIC_SERVICE_URL:http://localhost:8087}
+              predicates:
+                - Path=/api/v1/diagnostics/**
+            - id: workflow-service
+              uri: ${WORKFLOW_SERVICE_URL:http://localhost:8088}
+              predicates:
+                - Path=/api/v1/workflows/**
+            - id: billing-service
+              uri: ${BILLING_SERVICE_URL:http://localhost:8089}
+              predicates:
+                - Path=/api/v1/billing/**
+            - id: pharmacy-service
+              uri: ${PHARMACY_SERVICE_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/pharmacy/**
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8091}
+              predicates:
+                - Path=/api/v1/notifications/**
+            - id: hr-service
+              uri: ${HR_SERVICE_URL:http://localhost:8092}
+              predicates:
+                - Path=/api/v1/hr/**
+            - id: cms-service
+              uri: ${CMS_SERVICE_URL:http://localhost:8093}
+              predicates:
+                - Path=/api/v1/cms/**,/api/v1/public/cms/**
+            - id: reporting-service
+              uri: ${REPORTING_SERVICE_URL:http://localhost:8094}
+              predicates:
+                - Path=/api/v1/reports/**

@@ -1,0 +1,161 @@
+{
+  "realm": "shms-staff",
+  "enabled": true,
+  "displayName": "SHMS Hospital Staff & Admin Portal",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "RECEPTIONIST", "description": "Front desk reception staff" },
+      { "name": "DOCTOR", "description": "Medical doctor" },
+      { "name": "NURSE", "description": "Clinical nurse" },
+      { "name": "LAB_TECHNICIAN", "description": "Laboratory technician" },
+      { "name": "RADIOLOGY_TECHNICIAN", "description": "Radiology technician" },
+      { "name": "DIAGNOSTIC_REVIEWER", "description": "Authorized diagnostic result reviewer" },
+      { "name": "PHARMACIST", "description": "Licensed pharmacist" },
+      { "name": "CASHIER", "description": "Billing cashier" },
+      { "name": "STAFF_COORDINATOR", "description": "Workforce and room coordinator" },
+      { "name": "HR_MANAGER", "description": "Human resources manager" },
+      { "name": "DEPARTMENT_MANAGER", "description": "Department manager" },
+      { "name": "ADMIN", "description": "System administrator" },
+      { "name": "SYSTEM", "description": "Dedicated background service identity" }
+    ]
+  },
+  "users": [
+    {
+      "username": "receptionist1",
+      "email": "receptionist1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Lan",
+      "lastName": "Nguyen",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["RECEPTIONIST"]
+    },
+    {
+      "username": "doctor1",
+      "email": "doctor1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Minh",
+      "lastName": "Tran",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["DOCTOR"]
+    },
+    {
+      "username": "nurse1",
+      "email": "nurse1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Hoa",
+      "lastName": "Le",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["NURSE"]
+    },
+    {
+      "username": "labtech1",
+      "email": "labtech1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Hung",
+      "lastName": "Pham",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["LAB_TECHNICIAN"]
+    },
+    {
+      "username": "radtech1",
+      "email": "radtech1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Tuan",
+      "lastName": "Vo",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["RADIOLOGY_TECHNICIAN"]
+    },
+    {
+      "username": "reviewer1",
+      "email": "reviewer1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "An",
+      "lastName": "Do",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["DIAGNOSTIC_REVIEWER"]
+    },
+    {
+      "username": "pharmacist1",
+      "email": "pharmacist1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Mai",
+      "lastName": "Hoang",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["PHARMACIST"]
+    },
+    {
+      "username": "cashier1",
+      "email": "cashier1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Thao",
+      "lastName": "Bui",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["CASHIER"]
+    },
+    {
+      "username": "coordinator1",
+      "email": "coordinator1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Nam",
+      "lastName": "Dang",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["STAFF_COORDINATOR"]
+    },
+    {
+      "username": "hrmanager1",
+      "email": "hrmanager1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Linh",
+      "lastName": "Ngo",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["HR_MANAGER"]
+    },
+    {
+      "username": "deptmanager1",
+      "email": "deptmanager1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Khoa",
+      "lastName": "Truong",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["DEPARTMENT_MANAGER"]
+    },
+    {
+      "username": "admin1",
+      "email": "admin1@shms.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "System",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "Shms@123456", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "shms-staff-gateway-bff",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "secret": "change_me_staff_bff_secret_dev_only",
+      "redirectUris": ["http://localhost:8080/login/oauth2/code/keycloak-staff"],
+      "webOrigins": ["http://localhost:5174", "http://localhost:5175"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:5174/*##http://localhost:5175/*"
+      }
+    }
+  ]
+}

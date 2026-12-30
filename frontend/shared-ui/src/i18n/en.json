@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "SHMS - Smart Hospital Management System",
+    "brand": "SHMS Hospital"
+  },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} / {{total}}",
+    "loading": "Loading...",
+    "empty": "No data available",
+    "language": "Language",
+    "logout": "Sign out"
+  },
+  "modal": {
+    "successTitle": "Success",
+    "errorTitle": "Error",
+    "confirmTitle": "Confirm Action",
+    "confirmDefaultMessage": "Are you sure you want to perform this action?"
+  },
+  "auth": {
+    "unauthorized": "Please sign in to access this page.",
+    "forbidden": "You do not have permission to access this feature."
+  }
+}

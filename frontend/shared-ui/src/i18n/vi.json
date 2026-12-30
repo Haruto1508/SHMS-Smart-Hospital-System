@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "SHMS - Hệ thống Quản lý Bệnh viện Thông minh",
+    "brand": "SHMS Hospital"
+  },
+  "common": {
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "pageOf": "Trang {{page}} / {{total}}",
+    "loading": "Đang tải...",
+    "empty": "Không có dữ liệu",
+    "language": "Ngôn ngữ",
+    "logout": "Đăng xuất"
+  },
+  "modal": {
+    "successTitle": "Thành công",
+    "errorTitle": "Đã xảy ra lỗi",
+    "confirmTitle": "Xác nhận thao tác",
+    "confirmDefaultMessage": "Bạn có chắc chắn muốn thực hiện thao tác này?"
+  },
+  "auth": {
+    "unauthorized": "Vui lòng đăng nhập để truy cập trang này.",
+    "forbidden": "Bạn không có quyền truy cập chức năng này."
+  }
+}

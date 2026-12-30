@@ -1,0 +1,124 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+  reactive:
+    session:
+      cookie:
+        name: SHMS_SESSION
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: shms-gateway
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: ${KEYCLOAK_BFF_CLIENT_ID:shms-api-gateway-bff}
+            client-secret: ${KEYCLOAK_BFF_CLIENT_SECRET:change_me_bff_secret_dev_only}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+          keycloak-staff:
+            provider: keycloak-staff
+            client-id: ${KEYCLOAK_STAFF_BFF_CLIENT_ID:shms-staff-gateway-bff}
+            client-secret: ${KEYCLOAK_STAFF_BFF_CLIENT_SECRET:change_me_staff_bff_secret_dev_only}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/shms}
+          # Explicit endpoints allow gateway startup even before shms-staff realm is imported.
+          keycloak-staff:
+            authorization-uri: ${KEYCLOAK_STAFF_BASE_URL:http://localhost:8180/realms/shms-staff}/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_STAFF_BASE_URL:http://localhost:8180/realms/shms-staff}/protocol/openid-connect/token
+            jwk-set-uri: ${KEYCLOAK_STAFF_BASE_URL:http://localhost:8180/realms/shms-staff}/protocol/openid-connect/certs
+            user-info-uri: ${KEYCLOAK_STAFF_BASE_URL:http://localhost:8180/realms/shms-staff}/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/shms}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            # Relays the server-held OAuth2 access token as Bearer JWT to downstream services.
+            - TokenRelay=
+          routes:
+            - id: patient-service
+              uri: ${PATIENT_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/patients/**
+            - id: organization-service
+              uri: ${ORGANIZATION_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/org/**,/api/v1/public/org/**
+            - id: scheduling-service
+              uri: ${SCHEDULING_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/scheduling/**
+            - id: appointment-service
+              uri: ${APPOINTMENT_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/appointments/**
+            - id: reception-service
+              uri: ${RECEPTION_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/reception/**,/api/v1/queues/**
+            - id: clinical-service
+              uri: ${CLINICAL_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/clinical/**
+            - id: diagnostic-service
+              uri: ${DIAGNOSTIC_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/diagnostics/**
+            - id: workflow-service
+              uri: ${WORKFLOW_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/workflows/**
+            - id: billing-service
+              uri: ${BILLING_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/billing/**
+            - id: pharmacy-service
+              uri: ${PHARMACY_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/pharmacy/**
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/notifications/**
+            - id: hr-service
+              uri: ${HR_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/hr/**
+            - id: cms-service
+              uri: ${CMS_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/cms/**,/api/v1/public/cms/**
+            - id: reporting-service
+              uri: ${REPORTING_SERVICE_URL:${SHMS_APP_URL:http://localhost:8081}}
+              predicates:
+                - Path=/api/v1/reports/**
+
+shms:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176}
+  bff:
+    post-login-redirect: ${SHMS_BFF_POST_LOGIN_REDIRECT:http://localhost:5173/}
+    staff-post-login-redirect: ${SHMS_BFF_STAFF_POST_LOGIN_REDIRECT:http://localhost:5174/}
+    staff-issuer-uri: ${KEYCLOAK_STAFF_BASE_URL:http://localhost:8180/realms/shms-staff}
+    post-logout-redirect: ${SHMS_BFF_POST_LOGOUT_REDIRECT:http://localhost:5173/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

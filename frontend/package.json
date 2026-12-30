@@ -1,0 +1,20 @@
+{
+  "name": "shms-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "shared-ui",
+    "api-client",
+    "patient-portal",
+    "staff-portal",
+    "admin-portal",
+    "queue-display"
+  ],
+  "scripts": {
+    "dev:patient": "npm run dev --workspace=patient-portal",
+    "dev:staff": "npm run dev --workspace=staff-portal",
+    "dev:admin": "npm run dev --workspace=admin-portal",
+    "dev:queue": "npm run dev --workspace=queue-display",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

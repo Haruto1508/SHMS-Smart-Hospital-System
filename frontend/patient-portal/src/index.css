@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@import "@shms/shared-ui/theme.css";
+@source "../../shared-ui/src";

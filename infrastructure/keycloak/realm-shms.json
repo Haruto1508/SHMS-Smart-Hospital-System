@@ -1,0 +1,71 @@
+{
+  "realm": "shms",
+  "enabled": true,
+  "displayName": "Smart Hospital Management System",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "PATIENT", "description": "Hospital patient" },
+      { "name": "RECEPTIONIST", "description": "Front desk reception staff" },
+      { "name": "DOCTOR", "description": "Medical doctor" },
+      { "name": "NURSE", "description": "Clinical nurse" },
+      { "name": "LAB_TECHNICIAN", "description": "Laboratory technician" },
+      { "name": "RADIOLOGY_TECHNICIAN", "description": "Radiology technician" },
+      { "name": "DIAGNOSTIC_REVIEWER", "description": "Authorized diagnostic result reviewer" },
+      { "name": "PHARMACIST", "description": "Licensed pharmacist" },
+      { "name": "CASHIER", "description": "Billing cashier" },
+      { "name": "STAFF_COORDINATOR", "description": "Workforce and room coordinator" },
+      { "name": "HR_MANAGER", "description": "Human resources manager" },
+      { "name": "DEPARTMENT_MANAGER", "description": "Department manager" },
+      { "name": "ADMIN", "description": "System administrator" },
+      { "name": "SYSTEM", "description": "Dedicated background service identity" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "shms-patient-portal",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"]
+    },
+    {
+      "clientId": "shms-staff-portal",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:5174/*"],
+      "webOrigins": ["http://localhost:5174"]
+    },
+    {
+      "clientId": "shms-admin-portal",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:5175/*"],
+      "webOrigins": ["http://localhost:5175"]
+    },
+    {
+      "clientId": "shms-api-gateway-bff",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "secret": "change_me_bff_secret_dev_only",
+      "redirectUris": ["http://localhost:8080/login/oauth2/code/keycloak"],
+      "webOrigins": ["http://localhost:5173", "http://localhost:5174", "http://localhost:5175"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://localhost:5174/*##http://localhost:5175/*"
+      }
+    },
+    {
+      "clientId": "shms-system-worker",
+      "enabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "secret": "change_me_worker_secret_dev_only"
+    }
+  ]
+}
