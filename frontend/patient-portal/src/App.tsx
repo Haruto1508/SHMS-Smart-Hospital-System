@@ -9,7 +9,6 @@ import { BookingPage } from './pages/BookingPage';
 import { PatientDashboardPage } from './pages/PatientDashboardPage';
 
 const GATEWAY_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
-const api = createApiClient(GATEWAY_URL);
 
 const LoginPage: React.FC = () => {
   const { t } = useTranslation();
@@ -30,15 +29,18 @@ const LoginPage: React.FC = () => {
 };
 
 export const App: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [session, setSession] = useState<AuthSessionDto>({ authenticated: false, roles: [] });
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    const api = createApiClient(GATEWAY_URL, undefined, () => i18n.language || 'vi');
     bffAuthUtils
       .getCurrentSession(api)
       .then(setSession)
-      .catch(() => setSession({ authenticated: false, roles: [] }));
-  }, []);
+      .catch(() => setSession({ authenticated: false, roles: [] }))
+      .finally(() => setAuthLoading(false));
+  }, [i18n]);
 
   const isPatient = session.authenticated && session.roles.includes('PATIENT');
 
@@ -59,7 +61,7 @@ export const App: React.FC = () => {
           </>
         }
         rightActions={
-          session.authenticated ? (
+          authLoading ? null : session.authenticated ? (
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-sky-900 hidden sm:inline">
                 {session.username ?? session.email}
@@ -91,7 +93,13 @@ export const App: React.FC = () => {
           <Route
             path="/patient"
             element={
-              <ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['PATIENT']}>
+              <ProtectedRoute
+                isAuthenticated={session.authenticated}
+                loading={authLoading}
+                userRoles={session.roles}
+                requiredRoles={['PATIENT']}
+                fallbackPath="/"
+              >
                 <PatientDashboardPage session={session} />
               </ProtectedRoute>
             }
@@ -99,13 +107,20 @@ export const App: React.FC = () => {
           <Route
             path="/patient/booking"
             element={
-              <ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['PATIENT']}>
+              <ProtectedRoute
+                isAuthenticated={session.authenticated}
+                loading={authLoading}
+                userRoles={session.roles}
+                requiredRoles={['PATIENT']}
+                fallbackPath="/"
+              >
                 <BookingPage patientUserId={session.userId} />
               </ProtectedRoute>
             }
           />
           <Route path="/booking" element={<Navigate to="/patient/booking" replace />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </BrowserRouter>

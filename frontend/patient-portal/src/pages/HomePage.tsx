@@ -22,7 +22,7 @@ export const HomePage: React.FC = () => {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            to="/booking"
+            to="/patient/booking"
             className="px-6 py-3 rounded-lg bg-sky-600 text-white font-medium hover:bg-sky-700 transition shadow-sm"
           >
             {t('home.ctaBook')}

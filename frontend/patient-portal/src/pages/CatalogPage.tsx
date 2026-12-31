@@ -1,57 +1,92 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   createApiClient,
   DepartmentDto,
   organizationUtils,
+  resolveApiErrorMessage,
   ServiceCatalogDto,
 } from '@shms/api-client';
 import { NotificationModal, Pagination } from '@shms/shared-ui';
 
-const api = createApiClient(import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080');
+const GATEWAY_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 /**
- * Displays paginated hospital departments and services fetched from organization-service.
+ * Displays paginated hospital departments and services fetched from organization module.
  */
 export const CatalogPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const api = useMemo(() => createApiClient(GATEWAY_URL, undefined, () => i18n.language || 'vi'), [i18n]);
+
   const [departments, setDepartments] = useState<DepartmentDto[]>([]);
   const [deptPage, setDeptPage] = useState(0);
   const [deptTotalPages, setDeptTotalPages] = useState(0);
+  const [deptLoading, setDeptLoading] = useState(false);
 
   const [services, setServices] = useState<ServiceCatalogDto[]>([]);
   const [svcPage, setSvcPage] = useState(0);
   const [svcTotalPages, setSvcTotalPages] = useState(0);
+  const [svcLoading, setSvcLoading] = useState(false);
 
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorInfo, setErrorInfo] = useState<{ message: string; code?: string } | null>(null);
+
+  const loadDepartments = useCallback(async () => {
+    setDeptLoading(true);
+    try {
+      const res = await organizationUtils.listDepartments(api, deptPage, 6);
+      setDepartments(res.data?.items ?? []);
+      setDeptTotalPages(res.data?.totalPages ?? 0);
+    } catch (err) {
+      setErrorInfo(resolveApiErrorMessage(err, t));
+    } finally {
+      setDeptLoading(false);
+    }
+  }, [api, deptPage, t]);
+
+  const loadServices = useCallback(async () => {
+    setSvcLoading(true);
+    try {
+      const res = await organizationUtils.listServices(api, svcPage, 6);
+      setServices(res.data?.items ?? []);
+      setSvcTotalPages(res.data?.totalPages ?? 0);
+    } catch (err) {
+      setErrorInfo(resolveApiErrorMessage(err, t));
+    } finally {
+      setSvcLoading(false);
+    }
+  }, [api, svcPage, t]);
 
   useEffect(() => {
-    organizationUtils
-      .listDepartments(api, deptPage, 6)
-      .then((res) => {
-        setDepartments(res.data?.items ?? []);
-        setDeptTotalPages(res.data?.totalPages ?? 0);
-      })
-      .catch(() => setErrorMsg(t('catalog.loadError')));
-  }, [deptPage, t]);
+    void loadDepartments();
+  }, [loadDepartments]);
 
   useEffect(() => {
-    organizationUtils
-      .listServices(api, svcPage, 6)
-      .then((res) => {
-        setServices(res.data?.items ?? []);
-        setSvcTotalPages(res.data?.totalPages ?? 0);
-      })
-      .catch(() => setErrorMsg(t('catalog.loadError')));
-  }, [svcPage, t]);
+    void loadServices();
+  }, [loadServices]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10 space-y-10">
-      <h1 className="text-2xl font-bold text-slate-900">{t('catalog.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-slate-900">{t('catalog.title')}</h1>
+        <button
+          type="button"
+          onClick={() => {
+            void loadDepartments();
+            void loadServices();
+          }}
+          className="px-3.5 py-1.5 rounded-lg border border-sky-200 bg-white text-sm font-medium text-sky-700 hover:bg-sky-50 cursor-pointer"
+        >
+          {t('common.refresh')}
+        </button>
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-sky-900">{t('catalog.departments')}</h2>
-        {departments.length === 0 ? (
+        {deptLoading ? (
+          <div className="rounded-xl bg-white border border-sky-100 p-8 text-center text-sm text-slate-500">
+            {t('common.loading')}
+          </div>
+        ) : departments.length === 0 ? (
           <div className="rounded-xl bg-white border border-sky-100 p-8 text-center text-sm text-slate-500">
             {t('common.empty')}
           </div>
@@ -71,7 +106,11 @@ export const CatalogPage: React.FC = () => {
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-sky-900">{t('catalog.services')}</h2>
-        {services.length === 0 ? (
+        {svcLoading ? (
+          <div className="rounded-xl bg-white border border-sky-100 p-8 text-center text-sm text-slate-500">
+            {t('common.loading')}
+          </div>
+        ) : services.length === 0 ? (
           <div className="rounded-xl bg-white border border-sky-100 p-8 text-center text-sm text-slate-500">
             {t('common.empty')}
           </div>
@@ -80,10 +119,10 @@ export const CatalogPage: React.FC = () => {
             <table className="w-full text-sm text-left">
               <thead className="bg-sky-50 text-sky-900">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Code</th>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Duration</th>
-                  <th className="px-4 py-3 font-medium text-right">Price</th>
+                  <th className="px-4 py-3 font-medium">{t('catalog.colCode')}</th>
+                  <th className="px-4 py-3 font-medium">{t('catalog.colName')}</th>
+                  <th className="px-4 py-3 font-medium">{t('catalog.colDuration')}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t('catalog.colPrice')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sky-50">
@@ -93,7 +132,7 @@ export const CatalogPage: React.FC = () => {
                     <td className="px-4 py-3 text-slate-900">{s.name}</td>
                     <td className="px-4 py-3 text-slate-600">{t('catalog.minutes', { count: s.durationMinutes })}</td>
                     <td className="px-4 py-3 text-right font-semibold text-slate-900">
-                      {s.basePrice.toLocaleString()} {s.currency}
+                      {s.basePrice.toLocaleString(i18n.language)} {s.currency}
                     </td>
                   </tr>
                 ))}
@@ -105,10 +144,11 @@ export const CatalogPage: React.FC = () => {
       </section>
 
       <NotificationModal
-        open={errorMsg !== null}
+        open={errorInfo !== null}
         variant="error"
-        message={errorMsg ?? ''}
-        onClose={() => setErrorMsg(null)}
+        code={errorInfo?.code}
+        message={errorInfo?.message ?? ''}
+        onClose={() => setErrorInfo(null)}
       />
     </div>
   );

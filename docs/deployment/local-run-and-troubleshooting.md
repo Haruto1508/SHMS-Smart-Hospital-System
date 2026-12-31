@@ -13,8 +13,7 @@
 | `shms-app` (14 domain modules) | `backend/app/` | `8081` | `shms_db` (14 isolated schemas) |
 | 14 Domain Modules (pure library JARs) | `backend/modules/<module>/` | Inside `shms-app` | `shms_db.<module>` (`patient`, `organization`, `scheduling`, `appointment`, `reception`, `clinical`, `workflow`, `diagnostic`, `billing`, `pharmacy`, `notification`, `hr`, `cms`, `reporting`) |
 | `patient-portal` | `frontend/patient-portal/` | `5173` | — |
-| `staff-portal` | `frontend/staff-portal/` | `5174` | — |
-| `admin-portal` | `frontend/admin-portal/` | `5175` | — |
+| `staff-portal` (12 role nội bộ & quản trị) | `frontend/staff-portal/` | `5174` | — |
 | `queue-display` | `frontend/queue-display/` | `5176` | — |
 | PostgreSQL / Redis / Kafka / Keycloak | Docker `core` profile | `5432` / `6379` / `9092` / `8180` | `shms_db`, `keycloak_db` |
 
@@ -57,8 +56,7 @@ Get-Content "scripts\seed\seed-modular-dev-data.sql" -Raw | docker exec -i shms-
 cd frontend
 npm install
 npm run dev:patient   # http://localhost:5173
-npm run dev:staff     # http://localhost:5174
-npm run dev:admin     # http://localhost:5175
+npm run dev:staff     # http://localhost:5174 (all 12 internal staff & admin roles)
 npm run dev:queue     # http://localhost:5176
 ```
 
@@ -66,5 +64,5 @@ npm run dev:queue     # http://localhost:5176
 - **Port `8080` or `8081` already in use**: stop existing Java processes before starting in IntelliJ.
 - **Staff login (`shms-staff`) realm missing**: import `infrastructure/keycloak/realm-shms-staff.json` in Keycloak Admin Console (`http://localhost:8180`) via **Create Realm** (or **Partial import** with `Overwrite`).
 - **Database connection refused**: check `docker compose ps` and verify `SHMS_DB_PASSWORD` in `.env` matches PostgreSQL.
-- **CORS error from Vite**: verify `CORS_ALLOWED_ORIGINS` in `.env` contains `http://localhost:5173`–`5176`.
+- **CORS error from Vite**: verify `CORS_ALLOWED_ORIGINS` in `.env` contains `http://localhost:5173`, `http://localhost:5174`, `http://localhost:5176`.
 - **Deleted Keycloak user still appears logged in**: `shms-gateway` verifies the realm UserInfo endpoint on `/api/v1/auth/me` and invalidates the `SHMS_SESSION` cookie immediately on `401`/`403`.

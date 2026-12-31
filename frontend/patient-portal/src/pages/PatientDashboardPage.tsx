@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AuthSessionDto, cmsAndReportingUtils, createApiClient, NotificationDto } from '@shms/api-client';
+import { AuthSessionDto, cmsAndReportingUtils, createApiClient, isUuid, NotificationDto } from '@shms/api-client';
+import { StatusBadge } from '@shms/shared-ui';
 
-const api = createApiClient(import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080');
+const GATEWAY_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 export interface PatientDashboardPageProps {
   session: AuthSessionDto;
@@ -11,19 +12,20 @@ export interface PatientDashboardPageProps {
 
 /**
  * Dedicated dashboard page for authenticated {@code PATIENT} users (/patient)
- * wired to live notification-service data when available.
+ * wired to live notification module data when available.
  */
 export const PatientDashboardPage: React.FC<PatientDashboardPageProps> = ({ session }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const api = useMemo(() => createApiClient(GATEWAY_URL, undefined, () => i18n.language || 'vi'), [i18n]);
   const [notifications, setNotifications] = useState<NotificationDto[]>([]);
 
   useEffect(() => {
-    if (!session.userId || !/^[0-9a-f-]{36}$/i.test(session.userId)) return;
+    if (!isUuid(session.userId)) return;
     cmsAndReportingUtils
       .listNotifications(api, session.userId, 0, 5)
       .then((res) => setNotifications(res.data?.items ?? []))
       .catch(() => setNotifications([]));
-  }, [session.userId]);
+  }, [api, session.userId]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
@@ -65,8 +67,8 @@ export const PatientDashboardPage: React.FC<PatientDashboardPageProps> = ({ sess
         <section className="rounded-2xl bg-white border border-sky-100 p-6 shadow-sm space-y-3">
           {notifications.map((n) => (
             <div key={n.id} className="flex items-center justify-between border-b border-sky-50 pb-2 text-sm">
-              <span className="font-medium text-slate-800">{n.titleKey}</span>
-              <span className="text-xs text-sky-700">{n.status}</span>
+              <span className="font-medium text-slate-800">{t(n.titleKey, { defaultValue: n.titleKey })}</span>
+              <StatusBadge status={n.status} />
             </div>
           ))}
         </section>

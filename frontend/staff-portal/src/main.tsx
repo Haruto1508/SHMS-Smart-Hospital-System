@@ -12,6 +12,7 @@ import {
 } from '@shms/api-client';
 import { AppHeader, ProtectedRoute } from '@shms/shared-ui';
 import { setupStaffPortalI18n } from './i18n/staffLocales';
+import { AdminRolePage } from './components/AdminRolePage';
 import {
   CashierPage,
   DiagnosticReviewerPage,
@@ -28,7 +29,6 @@ import './index.css';
 setupStaffPortalI18n();
 
 const GATEWAY_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
-const api = createApiClient(GATEWAY_URL);
 
 const STAFF_ROLES: UserRole[] = [
   'RECEPTIONIST',
@@ -40,6 +40,9 @@ const STAFF_ROLES: UserRole[] = [
   'PHARMACIST',
   'CASHIER',
   'STAFF_COORDINATOR',
+  'HR_MANAGER',
+  'DEPARTMENT_MANAGER',
+  'ADMIN',
 ];
 
 const StaffLoginPage: React.FC = () => {
@@ -61,18 +64,27 @@ const StaffLoginPage: React.FC = () => {
 };
 
 const StaffApp: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [session, setSession] = useState<AuthSessionDto>({ authenticated: false, roles: [] });
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    const api = createApiClient(GATEWAY_URL, undefined, () => i18n.language || 'vi');
     bffAuthUtils
       .getCurrentSession(api)
       .then(setSession)
-      .catch(() => setSession({ authenticated: false, roles: [] }));
-  }, []);
+      .catch(() => setSession({ authenticated: false, roles: [] }))
+      .finally(() => setAuthLoading(false));
+  }, [i18n]);
 
   const defaultPath = resolveDefaultRolePath(session.roles, STAFF_ROLES);
   const allowedRoles = STAFF_ROLES.filter((role) => session.roles.includes(role));
+  const guardProps = {
+    isAuthenticated: session.authenticated,
+    loading: authLoading,
+    userRoles: session.roles,
+    fallbackPath: defaultPath ?? '/login',
+  };
 
   return (
     <BrowserRouter>
@@ -84,7 +96,7 @@ const StaffApp: React.FC = () => {
           </Link>
         ))}
         rightActions={
-          session.authenticated ? (
+          authLoading ? null : session.authenticated ? (
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-sky-900 hidden sm:inline">
                 {session.username ?? session.email}
@@ -114,7 +126,11 @@ const StaffApp: React.FC = () => {
           <Route
             path="/"
             element={
-              session.authenticated ? (
+              authLoading ? (
+                <div className="max-w-md mx-auto p-10 m-10 rounded-xl bg-white border border-sky-100 text-center text-sm text-slate-600 shadow-sm">
+                  {t('common.loading')}
+                </div>
+              ) : session.authenticated ? (
                 defaultPath ? (
                   <Navigate to={defaultPath} replace />
                 ) : (
@@ -128,15 +144,19 @@ const StaffApp: React.FC = () => {
             }
           />
           <Route path="/login" element={<StaffLoginPage />} />
-          <Route path="/receptionist" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['RECEPTIONIST']}><ReceptionistPage /></ProtectedRoute>} />
-          <Route path="/doctor" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['DOCTOR']}><DoctorPage /></ProtectedRoute>} />
-          <Route path="/nurse" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['NURSE']}><NursePage /></ProtectedRoute>} />
-          <Route path="/lab-technician" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['LAB_TECHNICIAN']}><LabTechnicianPage /></ProtectedRoute>} />
-          <Route path="/radiology-technician" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['RADIOLOGY_TECHNICIAN']}><RadiologyTechnicianPage /></ProtectedRoute>} />
-          <Route path="/diagnostic-reviewer" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['DIAGNOSTIC_REVIEWER']}><DiagnosticReviewerPage /></ProtectedRoute>} />
-          <Route path="/pharmacist" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['PHARMACIST']}><PharmacistPage /></ProtectedRoute>} />
-          <Route path="/cashier" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['CASHIER']}><CashierPage /></ProtectedRoute>} />
-          <Route path="/staff-coordinator" element={<ProtectedRoute isAuthenticated={session.authenticated} userRoles={session.roles} requiredRoles={['STAFF_COORDINATOR']}><StaffCoordinatorPage /></ProtectedRoute>} />
+          <Route path="/receptionist" element={<ProtectedRoute {...guardProps} requiredRoles={['RECEPTIONIST']}><ReceptionistPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/doctor" element={<ProtectedRoute {...guardProps} requiredRoles={['DOCTOR']}><DoctorPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/nurse" element={<ProtectedRoute {...guardProps} requiredRoles={['NURSE']}><NursePage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/lab-technician" element={<ProtectedRoute {...guardProps} requiredRoles={['LAB_TECHNICIAN']}><LabTechnicianPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/radiology-technician" element={<ProtectedRoute {...guardProps} requiredRoles={['RADIOLOGY_TECHNICIAN']}><RadiologyTechnicianPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/diagnostic-reviewer" element={<ProtectedRoute {...guardProps} requiredRoles={['DIAGNOSTIC_REVIEWER']}><DiagnosticReviewerPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/pharmacist" element={<ProtectedRoute {...guardProps} requiredRoles={['PHARMACIST']}><PharmacistPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/cashier" element={<ProtectedRoute {...guardProps} requiredRoles={['CASHIER']}><CashierPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/staff-coordinator" element={<ProtectedRoute {...guardProps} requiredRoles={['STAFF_COORDINATOR']}><StaffCoordinatorPage actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/hr-manager" element={<ProtectedRoute {...guardProps} requiredRoles={['HR_MANAGER']}><AdminRolePage roleCode="HR_MANAGER" actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/department-manager" element={<ProtectedRoute {...guardProps} requiredRoles={['DEPARTMENT_MANAGER']}><AdminRolePage roleCode="DEPARTMENT_MANAGER" actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute {...guardProps} requiredRoles={['ADMIN']}><AdminRolePage roleCode="ADMIN" actorUserId={session.userId} /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to={defaultPath ?? '/login'} replace />} />
         </Routes>
       </main>
     </BrowserRouter>

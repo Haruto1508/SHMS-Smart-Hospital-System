@@ -107,7 +107,7 @@ spring:
 
 shms:
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5176}
   bff:
     post-login-redirect: ${SHMS_BFF_POST_LOGIN_REDIRECT:http://localhost:5173/}
     staff-post-login-redirect: ${SHMS_BFF_STAFF_POST_LOGIN_REDIRECT:http://localhost:5174/}

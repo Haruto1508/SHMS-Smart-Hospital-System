@@ -1,45 +1,53 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   cmsAndReportingUtils,
   createApiClient,
   hrUtils,
+  isUuid,
+  resolveApiErrorMessage,
 } from '@shms/api-client';
-import { ConfirmActionModal, NotificationModal, Pagination } from '@shms/shared-ui';
+import { ConfirmActionModal, NotificationModal, Pagination, StatusBadge } from '@shms/shared-ui';
 
-const api = createApiClient(import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080');
-const DEMO_APPROVER_ID = '40000000-0000-0000-0000-000000000001';
+const GATEWAY_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+const DEFAULT_APPROVER_FALLBACK = '40000000-0000-0000-0000-000000000001';
 
 export interface AdminRolePageProps {
   roleCode: 'ADMIN' | 'HR_MANAGER' | 'DEPARTMENT_MANAGER';
+  actorUserId?: string;
 }
 
 interface GenericRow {
   id: string;
-  col1: string;
-  col2: string;
-  col3: string;
+  col1: React.ReactNode;
+  col2: React.ReactNode;
+  col3: React.ReactNode;
   actionLabel?: string;
-  onAction?: () => Promise<{ message?: string }>;
+  onAction?: () => Promise<{ code?: string; message?: string }>;
 }
 
 /**
- * Connects each management role route directly to its matching backend microservice APIs
- * with pagination, mandatory confirmation modals, and result notifications.
+ * Connects each management role route directly to its matching backend APIs
+ * with pagination, visible error recovery, localized status badges, and confirmation modals.
  */
-export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
-  const { t } = useTranslation();
-  const baseKey = `adminPortal.roles.${roleCode}`;
+export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode, actorUserId }) => {
+  const { t, i18n } = useTranslation();
+  const api = useMemo(() => createApiClient(GATEWAY_URL, undefined, () => i18n.language || 'vi'), [i18n]);
+  const approverId = isUuid(actorUserId) ? actorUserId : DEFAULT_APPROVER_FALLBACK;
+  const baseKey = `staff.roles.${roleCode}`;
 
   const [rows, setRows] = useState<GenericRow[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<{ message: string; code?: string } | null>(null);
   const [pending, setPending] = useState<GenericRow | null>(null);
-  const [feedback, setFeedback] = useState<{ variant: 'success' | 'error'; message: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ variant: 'success' | 'error'; code?: string; message: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       if (roleCode === 'ADMIN') {
         const res = await cmsAndReportingUtils.listAdminCms(api, page, 10);
@@ -48,8 +56,8 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
             id: c.id,
             col1: c.contentType,
             col2: c.title,
-            col3: c.published ? 'PUBLISHED' : 'DRAFT',
-            actionLabel: c.published ? undefined : 'Publish',
+            col3: <StatusBadge status={c.published ? 'PUBLISHED' : 'DRAFT'} />,
+            actionLabel: c.published ? undefined : t('staff.actions.publish'),
             onAction: c.published ? undefined : () => cmsAndReportingUtils.publishCms(api, c.id),
           })),
         );
@@ -61,9 +69,9 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
             id: l.id,
             col1: `${l.startDate} → ${l.endDate}`,
             col2: l.reason ?? '-',
-            col3: l.status,
-            actionLabel: l.status === 'PENDING' ? 'Approve' : undefined,
-            onAction: l.status === 'PENDING' ? () => hrUtils.approveLeave(api, l.id, DEMO_APPROVER_ID) : undefined,
+            col3: <StatusBadge status={l.status} />,
+            actionLabel: l.status === 'PENDING' ? t('staff.actions.approve') : undefined,
+            onAction: l.status === 'PENDING' ? () => hrUtils.approveLeave(api, l.id, approverId) : undefined,
           })),
         );
         setTotalPages(res.data?.totalPages ?? 0);
@@ -75,19 +83,21 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
           (res.data?.items ?? []).map((r) => ({
             id: r.statDate,
             col1: r.statDate,
-            col2: `Booked: ${r.appointmentsBooked} | Walk-in: ${r.walkInsRegistered}`,
-            col3: `Completed: ${r.visitsCompleted}`,
+            col2: t('staff.report.summary', { booked: r.appointmentsBooked, walkIns: r.walkInsRegistered }),
+            col3: t('staff.report.completed', { completed: r.visitsCompleted }),
           })),
         );
         setTotalPages(res.data?.totalPages ?? 0);
       }
-    } catch {
+    } catch (err) {
+      const resolved = resolveApiErrorMessage(err, t);
       setRows([]);
       setTotalPages(0);
+      setLoadError({ message: resolved.message, code: resolved.code });
     } finally {
       setLoading(false);
     }
-  }, [roleCode, page]);
+  }, [api, roleCode, page, approverId, t]);
 
   useEffect(() => {
     void load();
@@ -95,16 +105,20 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
 
   const executeAction = async () => {
     if (!pending?.onAction) return;
+    setSubmitting(true);
     try {
       const res = await pending.onAction();
-      setFeedback({ variant: 'success', message: res.message ?? t('adminPortal.successMsg', { action: pending.actionLabel ?? '' }) });
+      setFeedback({
+        variant: 'success',
+        code: res.code,
+        message: res.message || t('staff.successMsg', { action: pending.actionLabel ?? '' }),
+      });
       await load();
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-        t('modal.errorTitle');
-      setFeedback({ variant: 'error', message: msg });
+    } catch (err) {
+      const resolved = resolveApiErrorMessage(err, t);
+      setFeedback({ variant: 'error', code: resolved.code, message: resolved.message });
     } finally {
+      setSubmitting(false);
       setPending(null);
     }
   };
@@ -124,13 +138,31 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
           onClick={() => void load()}
           className="px-4 py-2 rounded-lg border border-sky-200 bg-white text-sm font-medium text-sky-700 hover:bg-sky-50 cursor-pointer"
         >
-          ↻ Refresh
+          {t('common.refresh')}
         </button>
       </section>
 
       <section className="rounded-2xl bg-white border border-sky-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">{t('common.loading')}</div>
+        ) : loadError ? (
+          <div className="p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-red-700">{loadError.message}</p>
+            {loadError.code && (
+              <p className="inline-block px-2 py-0.5 rounded bg-red-50 border border-red-100 text-xs font-mono text-red-700">
+                {t('common.code')}: {loadError.code}
+              </p>
+            )}
+            <div>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium hover:bg-sky-700 cursor-pointer"
+              >
+                {t('common.retry')}
+              </button>
+            </div>
+          </div>
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">{t('common.empty')}</div>
         ) : (
@@ -166,8 +198,9 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
 
       <ConfirmActionModal
         open={pending !== null}
-        title={t('adminPortal.confirmTitle')}
-        message={t('adminPortal.confirmMsg', { action: pending?.actionLabel ?? '' })}
+        title={t('staff.confirmTitle')}
+        message={t('staff.confirmMsg', { action: pending?.actionLabel ?? '' })}
+        loading={submitting}
         onConfirm={() => void executeAction()}
         onCancel={() => setPending(null)}
       />
@@ -175,6 +208,7 @@ export const AdminRolePage: React.FC<AdminRolePageProps> = ({ roleCode }) => {
       <NotificationModal
         open={feedback !== null}
         variant={feedback?.variant ?? 'success'}
+        code={feedback?.code}
         message={feedback?.message ?? ''}
         onClose={() => setFeedback(null)}
       />

@@ -1,5 +1,6 @@
 export * from './types/api';
 export * from './utils/apiClient';
+export * from './utils/apiErrorUtils';
 export * from './utils/authAndPaginationUtils';
 export * from './utils/organizationUtils';
 export * from './utils/appointmentUtils';

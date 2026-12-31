@@ -6,8 +6,7 @@
 | Đối tượng | Portal URL | Endpoint BFF Login | Keycloak Realm | Tự đăng ký |
 |---|---|---|---|---|
 | **Bệnh nhân** | http://localhost:5173 | `http://localhost:8080/oauth2/authorization/keycloak` | `shms` | Có |
-| **Nhân viên bệnh viện** | http://localhost:5174 | `http://localhost:8080/oauth2/authorization/keycloak-staff` | `shms-staff` | **Không** |
-| **Quản trị / Quản lý** | http://localhost:5175 | `http://localhost:8080/oauth2/authorization/keycloak-staff` | `shms-staff` | **Không** |
+| **Nhân viên & Quản trị (nội bộ)** | http://localhost:5174 | `http://localhost:8080/oauth2/authorization/keycloak-staff` | `shms-staff` | **Không** |
 | **Màn hình gọi số công cộng** | http://localhost:5176 | *(Không cần đăng nhập — không lộ PII)* | — | — |
 
 ## 2. Danh sách URL riêng & Tài khoản mẫu từng Role (`shms-staff`)
@@ -24,9 +23,9 @@
 | `PHARMACIST` | http://localhost:5174/pharmacist | `pharmacist1` | `Shms@123456` | Kiểm tra hạn dùng/thu hồi, giữ tồn kho & cấp phát thuốc |
 | `CASHIER` | http://localhost:5174/cashier | `cashier1` | `Shms@123456` | Tạo khoản phí, thu tiền hóa đơn (`BigDecimal`), hoàn tiền |
 | `STAFF_COORDINATOR` | http://localhost:5174/staff-coordinator | `coordinator1` | `Shms@123456` | Tạo/công bố ca trực, phân công, báo nghỉ đột xuất |
-| `ADMIN` | http://localhost:5175/admin | `admin1` | `Shms@123456` | Quản lý phòng khám, chính sách nghiệp vụ, duyệt bảng lương, CMS |
-| `HR_MANAGER` | http://localhost:5175/hr-manager | `hrmanager1` | `Shms@123456` | Duyệt nghỉ phép, tạo bảng lương |
-| `DEPARTMENT_MANAGER` | http://localhost:5175/department-manager | `deptmanager1` | `Shms@123456` | Báo cáo vận hành khoa, duyệt nghỉ phép khoa, skip task tùy chọn |
+| `ADMIN` | http://localhost:5174/admin | `admin1` | `Shms@123456` | Quản lý phòng khám, chính sách nghiệp vụ, duyệt bảng lương, CMS |
+| `HR_MANAGER` | http://localhost:5174/hr-manager | `hrmanager1` | `Shms@123456` | Duyệt nghỉ phép, tạo bảng lương |
+| `DEPARTMENT_MANAGER` | http://localhost:5174/department-manager | `deptmanager1` | `Shms@123456` | Báo cáo vận hành khoa, duyệt nghỉ phép khoa, skip task tùy chọn |
 
 *(Ngoài ra có thể test `PATIENT` ở http://localhost:5173/patient bằng tài khoản bạn tạo/đăng ký trong realm `shms`.)*
 
@@ -34,7 +33,7 @@
 1. Mở http://localhost:8180 → đăng nhập Admin Console.
 2. Góc trên trái → dropdown realm → **Create Realm** → **Browse...** chọn [realm-shms-staff.json](../../infrastructure/keycloak/realm-shms-staff.json) → **Create**.
    - *(Nếu realm `shms-staff` đã tồn tại rồi, vào `shms-staff` → **Realm settings** → **Action** → **Partial import** → chọn file trên → chọn `Overwrite` để nạp thêm toàn bộ 12 tài khoản mẫu.)*
-3. Mở http://localhost:5174 (hoặc http://localhost:5175) → bấm **Đăng nhập bằng Keycloak SSO** → đăng nhập bằng bất kỳ tài khoản ở bảng trên.
+3. Mở http://localhost:5174 → bấm **Đăng nhập bằng Keycloak SSO** → đăng nhập bằng bất kỳ tài khoản ở bảng trên.
 4. Hệ thống tự động đưa bạn vào đúng URL riêng của role đó!
 
 ## 4. Dữ liệu mẫu Database (`scripts/seed/seed-modular-dev-data.sql`)

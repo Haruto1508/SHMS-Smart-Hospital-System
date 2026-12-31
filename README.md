@@ -21,13 +21,12 @@ cd backend
 # Seed modular database after first boot of shms-app
 Get-Content "scripts\seed\seed-modular-dev-data.sql" -Raw | docker exec -i shms-postgres psql -v ON_ERROR_STOP=1 -U postgres -d shms_db
 
-# Frontend portals
+# Frontend portals (3 apps)
 cd frontend
 npm install
-npm run dev:patient   # http://localhost:5173
-npm run dev:staff     # http://localhost:5174
-npm run dev:admin     # http://localhost:5175
-npm run dev:queue     # http://localhost:5176
+npm run dev:patient   # http://localhost:5173 (Patients)
+npm run dev:staff     # http://localhost:5174 (All 12 Staff & Admin roles)
+npm run dev:queue     # http://localhost:5176 (Public Queue Display)
 ```
 
 ## Key Documentation
